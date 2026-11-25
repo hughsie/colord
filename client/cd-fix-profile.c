@@ -264,76 +264,54 @@ cd_util_get_standard_space_filename (CdUtilPrivate *priv,
 
 /**
  * cd_util_get_coverage:
- * @profile: A valid #CdUtil
- * @filename_in: A filename to proof against
+ * @icc: A #CdIcc of the profile to check
+ * @filename_in: A filename of the reference profile, e.g. sRGB
+ * @coverage: The coverage of @icc
  * @error: A #GError, or %NULL
  *
  * Gets the gamut coverage of two profiles
  *
- * Return value: A positive value for success, or -1.0 for error.
+ * Return value: TRUE for success
  **/
-static gdouble
-cd_util_get_coverage (cmsHPROFILE profile_proof,
+static gboolean
+cd_util_get_coverage (CdIcc *icc,
 		      const gchar *filename_in,
+		      gdouble *coverage,
 		      GError **error)
 {
-	gdouble coverage = -1.0;
 	gboolean ret;
-	GFile *file = NULL;
-	CdIcc *icc = NULL;
-	CdIcc *icc_ref;
+	g_autoptr(GFile) file = NULL;
+	g_autoptr(CdIcc) icc_in = NULL;
 
-	/* load proofing profile */
-	icc_ref = cd_icc_new ();
-	ret = cd_icc_load_handle (icc_ref, profile_proof,
-				  CD_ICC_LOAD_FLAGS_NONE, error);
-	if (!ret)
-		goto out;
-
-	/* load target profile */
-	icc = cd_icc_new ();
+	/* load reference profile */
+	icc_in = cd_icc_new ();
 	file = g_file_new_for_path (filename_in);
-	ret = cd_icc_load_file (icc, file, CD_ICC_LOAD_FLAGS_NONE, NULL, error);
-	if (!ret)
-		goto out;
-
-	/* get coverage */
-	ret = cd_icc_utils_get_coverage (icc, icc_ref, &coverage, error);
+	ret = cd_icc_load_file (icc_in, file, CD_ICC_LOAD_FLAGS_NONE, NULL, error);
 	if (!ret)
 		return FALSE;
-out:
-	if (file != NULL)
-		g_object_unref (file);
-	if (icc != NULL)
-		g_object_unref (icc);
-	g_object_unref (icc_ref);
-	return ret;
+
+	/* get coverage */
+	return cd_icc_utils_get_coverage (icc_in, icc, coverage, error);
 }
 
-static gdouble
+static gboolean
 cd_util_get_profile_coverage (CdUtilPrivate *priv,
 			      CdStandardSpace standard_space,
+			      gdouble *coverage,
 			      GError **error)
 {
-	gchar *filename = NULL;
-	gdouble coverage = -1.0f;
-	cmsHPROFILE profile;
+	g_autofree gchar *filename = NULL;
+	*coverage = -1.0f;
 
 	/* get the correct standard space */
 	filename = cd_util_get_standard_space_filename (priv,
 							standard_space,
 							error);
 	if (filename == NULL)
-		goto out;
+		return FALSE;
 
 	/* work out the coverage */
-	profile = cd_icc_get_handle (priv->icc);
-	coverage = cd_util_get_coverage (profile, filename, error);
-	if (coverage < 0.0f)
-		goto out;
-out:
-	g_free (filename);
-	return coverage;
+	return cd_util_get_coverage (priv->icc, filename, coverage, error);
 }
 
 static gboolean
@@ -405,6 +383,7 @@ cd_util_set_fix_metadata (CdUtilPrivate *priv, gchar **values, GError **error)
 {
 	gchar *coverage_tmp;
 	gdouble coverage;
+	gboolean ret;
 
 	/* check arguments */
 	if (g_strv_length (values) != 1) {
@@ -417,10 +396,11 @@ cd_util_set_fix_metadata (CdUtilPrivate *priv, gchar **values, GError **error)
 	if (cd_icc_get_colorspace (priv->icc) == CD_COLORSPACE_RGB) {
 
 		/* get the gamut coverage for sRGB */
-		coverage = cd_util_get_profile_coverage (priv,
-							 CD_STANDARD_SPACE_ADOBE_RGB,
-							 error);
-		if (coverage < 0.0)
+		ret = cd_util_get_profile_coverage (priv,
+						    CD_STANDARD_SPACE_ADOBE_RGB,
+						    &coverage,
+						    error);
+		if (!ret)
 			return FALSE;
 		coverage_tmp = g_strdup_printf ("%f", coverage);
 		cd_icc_add_metadata (priv->icc,
@@ -430,10 +410,11 @@ cd_util_set_fix_metadata (CdUtilPrivate *priv, gchar **values, GError **error)
 		g_debug ("coverage of AdobeRGB: %f%%", coverage * 100.0f);
 
 		/* get the gamut coverage for AdobeRGB */
-		coverage = cd_util_get_profile_coverage (priv,
-							 CD_STANDARD_SPACE_SRGB,
-							 error);
-		if (coverage < 0.0)
+		ret = cd_util_get_profile_coverage (priv,
+						    CD_STANDARD_SPACE_SRGB,
+						    &coverage,
+						    error);
+		if (!ret)
 			return FALSE;
 		coverage_tmp = g_strdup_printf ("%.2f", coverage);
 		cd_icc_add_metadata (priv->icc,
