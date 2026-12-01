@@ -1873,7 +1873,9 @@ cd_main_on_name_acquired_cb (GDBusConnection *connection,
 
 	/* add system profiles */
 	priv->icc_store = cd_icc_store_new ();
-	cd_icc_store_set_load_flags (priv->icc_store, CD_ICC_LOAD_FLAGS_FALLBACK_MD5);
+	cd_icc_store_set_load_flags (priv->icc_store,
+				    CD_ICC_LOAD_FLAGS_METADATA |
+				    CD_ICC_LOAD_FLAGS_FALLBACK_MD5);
 	cd_icc_store_set_cache (priv->icc_store, cd_get_resource ());
 	g_signal_connect (priv->icc_store, "added",
 			  G_CALLBACK (cd_main_icc_store_added_cb),
