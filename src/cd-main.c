@@ -1629,6 +1629,7 @@ cd_main_icc_store_added_cb (CdIccStore *icc_store,
 	profile = cd_profile_new ();
 	filename = cd_icc_get_filename (icc);
 	if (g_str_has_prefix (filename, "/usr/share/color") ||
+	    g_str_has_prefix (filename, "/usr/local/share/color") ||
 	    g_str_has_prefix (filename, "/var/lib/color"))
 		cd_profile_set_is_system_wide (profile, TRUE);
 
