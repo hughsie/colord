@@ -156,7 +156,7 @@ out:
 			gchar *idx2 = g_strstr_len (idx, -1, "\n");
 			if (idx2 != NULL)
 				*idx2 = '\0';
-			return g_strdup (idx + 4);
+			return cd_quirk_vendor_name (idx + 4);
 		}
 		idx = g_strstr_len (idx, -1, "\n");
 		if (idx != NULL)
