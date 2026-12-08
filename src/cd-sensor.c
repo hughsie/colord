@@ -1693,6 +1693,7 @@ cd_sensor_finalize (GObject *object)
 		g_bus_unwatch_name (priv->watcher_id);
 	if (priv->set_state_id > 0)
 		g_source_remove (priv->set_state_id);
+	g_free (priv->desc);
 	g_free (priv->model);
 	g_free (priv->vendor);
 	g_free (priv->serial);
