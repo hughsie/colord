@@ -453,6 +453,14 @@ typedef struct {
 	CdSensorState	 state;
 } CdSensorIdleHelper;
 
+static void
+cd_sensor_set_state_in_idle_free (gpointer user_data)
+{
+	CdSensorIdleHelper *helper = (CdSensorIdleHelper *) user_data;
+	g_object_unref (helper->sensor);
+	g_free (helper);
+}
+
 static gboolean
 cd_sensor_set_state_in_idle_cb (gpointer user_data)
 {
@@ -464,8 +472,6 @@ cd_sensor_set_state_in_idle_cb (gpointer user_data)
 
 	/* set state now */
 	cd_sensor_set_state (helper->sensor, helper->state);
-	g_object_unref (helper->sensor);
-	g_free (helper);
 	return G_SOURCE_REMOVE;
 }
 
@@ -486,7 +492,10 @@ cd_sensor_set_state_in_idle (CdSensor *sensor, CdSensorState state)
 	if (priv->set_state_id > 0)
 		g_source_remove (priv->set_state_id);
 	priv->set_state_id =
-		g_idle_add (cd_sensor_set_state_in_idle_cb, helper);
+		g_idle_add_full (G_PRIORITY_DEFAULT_IDLE,
+				 cd_sensor_set_state_in_idle_cb,
+				 helper,
+				 cd_sensor_set_state_in_idle_free);
 }
 
 void
