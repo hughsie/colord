@@ -184,8 +184,10 @@ cd_sensor_dbus_emit_property_changed (CdSensor *sensor,
 	GVariantBuilder invalidated_builder;
 
 	/* not yet connected */
-	if (priv->connection == NULL)
+	if (priv->connection == NULL) {
+		g_variant_unref (g_variant_ref_sink (property_value));
 		return;
+	}
 
 	/* build the dict */
 	g_variant_builder_init (&invalidated_builder, G_VARIANT_TYPE ("as"));
