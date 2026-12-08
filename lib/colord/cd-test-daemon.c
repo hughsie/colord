@@ -1119,10 +1119,11 @@ colord_sensor_func (void)
 	g_assert_no_error (error);
 	g_assert (values != NULL);
 
-	/* get async events */
+	/* get async events: SetOptions() returns to idle, GetSample()
+	 * goes MEASURING then idle, and the unlock sets idle */
 	cd_test_loop_run_with_timeout (5);
 	cd_test_loop_quit ();
-	g_assert_cmpint (_refcount, ==, 2);
+	g_assert_cmpint (_refcount, ==, 5);
 
 	g_hash_table_unref (hash);
 
