@@ -88,6 +88,7 @@ if get_option('tests')
       'cd-profile-array.c',
       'cd-profile-db.c',
       'cd-profile.c',
+      'cd-sensor.c',
       'cd-self-test.c',
     ],
     include_directories : [
