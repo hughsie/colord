@@ -233,7 +233,7 @@ cd_dom_parse_xml_data (CdDom *dom,
 					   data_len,
 					   error))
 		return FALSE;
-	return TRUE;
+	return g_markup_parse_context_end_parse (ctx, error);
 }
 
 static GNode *

@@ -1117,6 +1117,13 @@ colord_dom_func (void)
 	g_assert_cmpstr (cd_dom_get_node_name (tmp), ==, "p");
 	g_assert_cmpstr (cd_dom_get_node_data (tmp), ==, "moo2");
 	g_assert_cmpstr (cd_dom_get_node_attribute (tmp, "wrap"), ==, "false");
+
+	/* truncated data */
+	g_object_unref (dom);
+	dom = cd_dom_new ();
+	g_assert_false (cd_dom_parse_xml_data (dom, "<html><body>moo", -1, &error));
+	g_assert_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_PARSE);
+	g_clear_error (&error);
 }
 
 static void
