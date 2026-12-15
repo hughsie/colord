@@ -1966,9 +1966,9 @@ cd_device_class_init (CdDeviceClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_CONNECTED,
-					 g_param_spec_string ("connected",
+					 g_param_spec_boolean ("connected",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 	/**
 	 * CdDevice:created:
@@ -2188,7 +2188,7 @@ cd_device_class_init (CdDeviceClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_EMBEDDED,
-					 g_param_spec_string ("embedded",
+					 g_param_spec_boolean ("embedded",
 							      NULL, NULL,
 							      FALSE,
 							      G_PARAM_READABLE));

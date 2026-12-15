@@ -376,6 +376,9 @@ colord_profile_file_func (void)
 	g_autoptr(GError) error = NULL;
 	GHashTable *profile_props;
 	guint32 key;
+	gboolean connected_val = FALSE;
+	gboolean has_vcgt_val = FALSE;
+	guint kind_val = 0;
 	struct tm profile_created_time =
 		{.tm_sec = 46,
 		 .tm_min = 20,
@@ -428,6 +431,17 @@ colord_profile_file_func (void)
 	ret = cd_profile_connect_sync (profile, NULL, &error);
 	g_assert_no_error (error);
 	g_assert (ret);
+
+	/* check the GObject properties return the right types */
+	g_object_get (profile,
+		      "connected", &connected_val,
+		      "has-vcgt", &has_vcgt_val,
+		      NULL);
+	g_assert (connected_val);
+	g_object_get (profile,
+		      "kind", &kind_val,
+		      NULL);
+	g_assert_cmpuint (kind_val, ==, CD_PROFILE_KIND_DISPLAY_DEVICE);
 
 	g_assert_cmpstr (cd_profile_get_id (profile), ==, profile_id);
 	g_assert_cmpstr (cd_profile_get_format (profile), ==, "ColorSpace..");
@@ -1015,6 +1029,14 @@ colord_sensor_func (void)
 	g_autoptr(GError) error = NULL;
 	GHashTable *hash;
 	GPtrArray *array;
+	gboolean connected_val = FALSE;
+	gboolean native_val = FALSE;
+	gboolean embedded_val = FALSE;
+	gboolean locked_val = FALSE;
+	guint kind_val = 0;
+	guint state_val = 0;
+	guint mode_val = 0;
+	guint64 caps_val = 0;
 
 	/* no running colord to use */
 	if (!has_colord_process) {
@@ -1157,6 +1179,28 @@ colord_sensor_func (void)
 	cd_test_loop_quit ();
 	g_assert (!cd_sensor_get_locked (sensor));
 	g_clear_error (&error);
+
+	/* check the GObject properties return the right types */
+	g_object_get (sensor,
+		      "connected", &connected_val,
+		      "native", &native_val,
+		      "embedded", &embedded_val,
+		      "locked", &locked_val,
+		      NULL);
+	g_assert (connected_val);
+	g_assert (native_val);
+	g_assert (!embedded_val);
+	g_assert (!locked_val);
+	g_object_get (sensor,
+		      "kind", &kind_val,
+		      "state", &state_val,
+		      "mode", &mode_val,
+		      NULL);
+	g_assert_cmpuint (kind_val, ==, CD_SENSOR_KIND_DUMMY);
+	g_assert_cmpuint (state_val, ==, CD_SENSOR_STATE_IDLE);
+	g_assert_cmpuint (mode_val, ==, CD_SENSOR_CAP_UNKNOWN);
+	g_object_get (sensor, "capabilities", &caps_val, NULL);
+	g_assert_cmpuint (caps_val, >, 0);
 out:
 	g_ptr_array_unref (array);
 	g_object_unref (client);
@@ -1168,6 +1212,7 @@ colord_client_func (void)
 	CdClient *client;
 	const gchar *version;
 	gboolean ret;
+	gboolean bool_val = FALSE;
 	g_autoptr(GError) error = NULL;
 
 	/* no running colord to use */
@@ -1188,6 +1233,10 @@ colord_client_func (void)
 
 	/* check connected */
 	g_assert (cd_client_get_connected (client));
+
+	/* check the GObject property returns the right type */
+	g_object_get (client, "connected", &bool_val, NULL);
+	g_assert (bool_val);
 
 	/* connect again */
 	ret = cd_client_connect_sync (client, NULL, &error);
@@ -1990,6 +2039,7 @@ colord_device_func (void)
 	GPtrArray *array;
 	GPtrArray *devices;
 	guint32 key;
+	gboolean bool_val = FALSE;
 
 	/* no running colord to use */
 	if (!has_colord_process) {
@@ -2045,6 +2095,12 @@ colord_device_func (void)
 	ret = cd_device_connect_sync (device, NULL, &error);
 	g_assert_no_error (error);
 	g_assert (ret);
+
+	/* check the GObject properties return the right types */
+	g_object_get (device,
+		      "connected", &bool_val,
+		      NULL);
+	g_assert (bool_val);
 
 	g_assert_cmpstr (cd_device_get_id (device), ==, device_id);
 
@@ -2141,6 +2197,7 @@ colord_device_embedded_func (void)
 	CdClient *client;
 	CdDevice *device;
 	gboolean ret;
+	gboolean bool_val = FALSE;
 	g_autoptr(GError) error = NULL;
 	GHashTable *device_props;
 
@@ -2180,6 +2237,8 @@ colord_device_embedded_func (void)
 
 	/* check embedded */
 	g_assert (cd_device_get_embedded (device));
+	g_object_get (device, "embedded", &bool_val, NULL);
+	g_assert (bool_val);
 
 	g_hash_table_unref (device_props);
 	g_object_unref (device);

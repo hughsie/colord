@@ -1256,9 +1256,9 @@ cd_profile_class_init (CdProfileClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_CONNECTED,
-					 g_param_spec_string ("connected",
+					 g_param_spec_boolean ("connected",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 	/**
 	 * CdProfile:id:
@@ -1336,9 +1336,9 @@ cd_profile_class_init (CdProfileClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_KIND,
-					 g_param_spec_string ("kind",
+					 g_param_spec_uint ("kind",
 							      NULL, NULL,
-							      NULL,
+							      0, G_MAXUINT, 0,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1350,9 +1350,9 @@ cd_profile_class_init (CdProfileClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_COLORSPACE,
-					 g_param_spec_string ("colorspace",
+					 g_param_spec_uint ("colorspace",
 							      NULL, NULL,
-							      NULL,
+							      0, G_MAXUINT, 0,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1379,9 +1379,9 @@ cd_profile_class_init (CdProfileClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_HAS_VCGT,
-					 g_param_spec_string ("has-vcgt",
+					 g_param_spec_boolean ("has-vcgt",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1393,9 +1393,9 @@ cd_profile_class_init (CdProfileClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_IS_SYSTEM_WIDE,
-					 g_param_spec_string ("is-system-wide",
+					 g_param_spec_boolean ("is-system-wide",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 
 	/**

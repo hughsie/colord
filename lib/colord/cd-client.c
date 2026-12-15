@@ -2440,9 +2440,9 @@ cd_client_class_init (CdClientClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_CONNECTED,
-					 g_param_spec_string ("connected",
+					 g_param_spec_boolean ("connected",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 
 	/**
