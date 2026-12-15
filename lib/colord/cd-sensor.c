@@ -85,6 +85,7 @@ enum {
 	PROP_NATIVE,
 	PROP_EMBEDDED,
 	PROP_LOCKED,
+	PROP_CAPABILITIES,
 	PROP_LAST
 };
 
@@ -1370,6 +1371,9 @@ cd_sensor_get_property (GObject *object, guint prop_id, GValue *value, GParamSpe
 	case PROP_LOCKED:
 		g_value_set_boolean (value, priv->locked);
 		break;
+	case PROP_CAPABILITIES:
+		g_value_set_uint64 (value, priv->caps);
+		break;
 	default:
 		G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
 		break;
@@ -1437,9 +1441,9 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_CONNECTED,
-					 g_param_spec_string ("connected",
+					 g_param_spec_boolean ("connected",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 	/**
 	 * CdSensor:kind:
@@ -1450,9 +1454,9 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_KIND,
-					 g_param_spec_string ("kind",
+					 g_param_spec_uint ("kind",
 							      NULL, NULL,
-							      NULL,
+							      0, G_MAXUINT, 0,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1464,9 +1468,9 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_STATE,
-					 g_param_spec_string ("state",
+					 g_param_spec_uint ("state",
 							      NULL, NULL,
-							      NULL,
+							      0, G_MAXUINT, 0,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1478,9 +1482,9 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_MODE,
-					 g_param_spec_string ("mode",
+					 g_param_spec_uint ("mode",
 							      NULL, NULL,
-							      NULL,
+							      0, G_MAXUINT, 0,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1532,9 +1536,9 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_NATIVE,
-					 g_param_spec_string ("native",
+					 g_param_spec_boolean ("native",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
 							      G_PARAM_READABLE));
 
 	/**
@@ -1546,7 +1550,7 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_EMBEDDED,
-					 g_param_spec_string ("embedded",
+					 g_param_spec_boolean ("embedded",
 							      NULL, NULL,
 							      FALSE,
 							      G_PARAM_READABLE));
@@ -1560,9 +1564,23 @@ cd_sensor_class_init (CdSensorClass *klass)
 	 **/
 	g_object_class_install_property (object_class,
 					 PROP_LOCKED,
-					 g_param_spec_string ("locked",
+					 g_param_spec_boolean ("locked",
 							      NULL, NULL,
-							      NULL,
+							      FALSE,
+							      G_PARAM_READABLE));
+
+	/**
+	 * CdSensor:capabilities:
+	 *
+	 * The sensor capabilities as a bitfield.
+	 *
+	 * Since: 1.4.9
+	 **/
+	g_object_class_install_property (object_class,
+					 PROP_CAPABILITIES,
+					 g_param_spec_uint64 ("capabilities",
+							      NULL, NULL,
+							      0, G_MAXUINT64, 0,
 							      G_PARAM_READABLE));
 }
 
