@@ -37,6 +37,7 @@
 #include "cd-profile-array.h"
 #include "cd-profile-db.h"
 #include "cd-profile.h"
+#include "cd-sensor.h"
 
 static void
 colord_common_func (void)
@@ -632,6 +633,33 @@ cd_profile_db_func (void)
 	g_object_unref (pdb);
 }
 
+static gboolean
+colord_sensor_weak_notify_cb (gpointer user_data)
+{
+	gboolean *finalized = user_data;
+	*finalized = TRUE;
+	return FALSE;
+}
+
+static void
+colord_sensor_func (void)
+{
+	CdSensor *sensor;
+	gboolean finalized = FALSE;
+
+	/* superseding a queued state change must not leak a reference */
+	sensor = cd_sensor_new ();
+	g_object_weak_ref (G_OBJECT (sensor),
+			   (GWeakNotify) colord_sensor_weak_notify_cb,
+			   &finalized);
+	cd_sensor_set_state_in_idle (sensor, CD_SENSOR_STATE_STARTING);
+	cd_sensor_set_state_in_idle (sensor, CD_SENSOR_STATE_IDLE);
+	while (g_main_context_iteration (NULL, FALSE))
+		;
+	g_object_unref (sensor);
+	g_assert (finalized);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -649,6 +677,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/colord/profile", colord_profile_func);
 	g_test_add_func ("/colord/profile-db", cd_profile_db_func);
 	g_test_add_func ("/colord/device", colord_device_func);
+	g_test_add_func ("/colord/sensor", colord_sensor_func);
 	g_test_add_func ("/colord/device{qualifier}", cd_device_match_qualifier_func);
 	g_test_add_func ("/colord/device-array", colord_device_array_func);
 	return g_test_run ();
