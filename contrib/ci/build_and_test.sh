@@ -10,6 +10,20 @@ meson .. \
     -Dsane=true \
     -Dlibcolordcompat=true $@
 ninja -v || bash
-ninja test -v
-DESTDIR=/tmp/install-ninja ninja install
+
+# the daemon dlopens its sensor drivers from LIBDIR
+ninja install
+ldconfig
+cp "/usr/local/share/dbus-1/system.d/org.freedesktop.ColorManager.conf" "/etc/dbus-1/system.d/"
+rm -f "/usr/local/share/dbus-1/system-services/org.freedesktop.ColorManager.service"
+
+pkill -x dbus-daemon 2>/dev/null || true
+mkdir -p "/run/dbus"
+rm -f "/run/dbus/pid"
+dbus-daemon --system --fork
+/usr/local/libexec/colord --create-dummy-sensor &
+COLORD_PID=$!
+sleep 5
+ninja test -v || { kill "$COLORD_PID"; exit 1; }
+kill "$COLORD_PID"
 cd ..
