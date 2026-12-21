@@ -69,6 +69,7 @@ cd_profile_db_load (CdProfileDb *pdb,
 			     "Can't open database: %s\n",
 			     sqlite3_errmsg (priv->db));
 		sqlite3_close (priv->db);
+		priv->db = NULL;
 		return FALSE;
 	}
 

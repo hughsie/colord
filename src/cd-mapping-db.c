@@ -88,6 +88,7 @@ cd_mapping_db_open (CdMappingDb *mdb,
 			     "Can't open database: %s\n",
 			     sqlite3_errmsg (priv->db));
 		sqlite3_close (priv->db);
+		priv->db = NULL;
 		return FALSE;
 	}
 
