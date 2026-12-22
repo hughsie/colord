@@ -1,7 +1,7 @@
 xsltproc = find_program('xsltproc')
 
 stylesheet_url = 'http://docbook.sourceforge.net/release/xsl-ns/current/manpages/docbook.xsl'
-ret = run_command(xsltproc, '--nonet', stylesheet_url)
+ret = run_command(xsltproc, '--nonet', stylesheet_url, check: false)
 if ret.returncode() != 0
   error('Cannot build man pages without docbook-xsl-ns')
 endif
