@@ -2,7 +2,7 @@ project('colord', 'c',
   version : '1.4.9',
   license : 'LGPL-2.1+',
   meson_version : '>=0.52.0',
-  default_options : ['c_std=c99']
+  default_options : ['c_std=c99', 'warning_level=2']
 )
 
 colord_version = meson.project_version()
@@ -49,7 +49,6 @@ test_args = [
   '-Wclobbered',
   '-Wdeclaration-after-statement',
   '-Wempty-body',
-  '-Wextra',
   '-Wformat=2',
   '-Wformat-nonliteral',
   '-Wformat-security',
