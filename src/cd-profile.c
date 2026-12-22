@@ -184,12 +184,16 @@ cd_profile_set_object_path (CdProfile *profile)
 #ifdef HAVE_PWD_H
 	pw = getpwuid (priv->owner);
 	if (priv->owner == 0 ||
-	    g_strcmp0 (pw->pw_name, DAEMON_USER) == 0) {
+	    (pw != NULL && g_strcmp0 (pw->pw_name, DAEMON_USER) == 0)) {
 		path_tmp = g_strdup (priv->id);
-	} else {
+	} else if (pw != NULL) {
 		path_tmp = g_strdup_printf ("%s_%s_%u",
 					    priv->id,
 					    pw->pw_name,
+					    priv->owner);
+	} else {
+		path_tmp = g_strdup_printf ("%s_%u",
+					    priv->id,
 					    priv->owner);
 	}
 #else
