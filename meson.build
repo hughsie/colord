@@ -208,11 +208,7 @@ if polkit.version().version_compare('>= 0.114')
 endif
 endif
 
-if meson.version().version_compare('>0.41.0')
-  valgrind = dependency('valgrind', required: false)
-else
-  valgrind = dependency('valgrindXXX', required: false)
-endif
+valgrind = dependency('valgrind', required: false)
 
 if valgrind.found()
   conf.set('HAVE_VALGRIND', '1')
