@@ -2290,6 +2290,59 @@ colord_transform_threads_func (void)
 	}
 }
 
+static void
+colord_transform_in_place_func (void)
+{
+	const guint height = 8;
+	const guint width = 3;
+	gboolean ret;
+	g_autoptr(CdIcc) icc = cd_icc_new ();
+	g_autoptr(CdTransform) transform = cd_transform_new ();
+	g_autoptr(GError) error = NULL;
+	g_autofree guint8 *data_in = NULL;
+	g_autofree guint8 *data_sep = NULL;
+	g_autofree guint8 *data_alias = NULL;
+	guint i;
+
+	ret = cd_icc_create_default_full (icc, CD_ICC_LOAD_FLAGS_NONE, &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+	cd_transform_set_input_icc (transform, icc);
+	cd_transform_set_output_icc (transform, icc);
+	cd_transform_set_rendering_intent (transform, CD_RENDERING_INTENT_PERCEPTUAL);
+	cd_transform_set_input_pixel_format (transform, CD_PIXEL_FORMAT_RGB24);
+	cd_transform_set_output_pixel_format (transform, CD_PIXEL_FORMAT_RGBA32);
+
+	data_in = g_new0 (guint8, height * width * 3);
+	data_sep = g_new0 (guint8, height * width * 4);
+	data_alias = g_new0 (guint8, height * width * 4);
+	for (i = 0; i < height * width * 3; i++)
+		data_in[i] = (i * 7) % 0xff;
+
+	/* get the reference result in a separate buffer */
+	cd_transform_set_max_threads (transform, 1);
+	ret = cd_transform_process (transform,
+				    data_in, data_sep,
+				    width, height, width,
+				    NULL, &error);
+	g_assert_no_error (error);
+	g_assert_true (ret);
+
+	/* in-place must produce the same bytes, also with threads */
+	for (i = 1; i <= 4; i++) {
+		memcpy (data_alias, data_in, height * width * 3);
+		memset (data_alias + height * width * 3, 0, width * height);
+		cd_transform_set_max_threads (transform, i);
+		ret = cd_transform_process (transform,
+					    data_alias, data_alias,
+					    width, height, width,
+					    NULL, &error);
+		g_assert_no_error (error);
+		g_assert_true (ret);
+		g_assert_cmpint (memcmp (data_alias, data_sep, height * width * 4), ==, 0);
+	}
+}
+
 #include <glib/gstdio.h>
 
 static void
@@ -2846,6 +2899,7 @@ main (int argc, char **argv)
 	g_test_add_func ("/colord/transform", colord_transform_func);
 	g_test_add_func ("/colord/transform{formats}", colord_transform_formats_func);
 	g_test_add_func ("/colord/transform{threads}", colord_transform_threads_func);
+	g_test_add_func ("/colord/transform{in-place}", colord_transform_in_place_func);
 	g_test_add_func ("/colord/icc", colord_icc_func);
 	g_test_add_func ("/colord/icc{created}", colord_icc_created_func);
 	g_test_add_func ("/colord/icc{rec709}", colord_icc_rec709_func);
