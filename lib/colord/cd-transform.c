@@ -658,6 +658,8 @@ cd_transform_process (CdTransform *transform,
 	CdTransformPrivate *priv = GET_PRIVATE (transform);
 	gboolean ret = TRUE;
 	GThreadPool *pool = NULL;
+	g_autofree guint8 *data_tmp = NULL;
+	gboolean copy_back = FALSE;
 	guint8 *p_in;
 	guint8 *p_out;
 	guint i;
@@ -701,6 +703,14 @@ cd_transform_process (CdTransform *transform,
 		ret = cd_transform_setup (transform, error);
 		if (!ret)
 			goto out;
+	}
+
+	/* in-place conversion with different pixel sizes would overwrite
+	 * input bytes that are still needed, so use a temporary buffer */
+	if (data_in == data_out && priv->bpp_input != priv->bpp_output) {
+		data_tmp = g_new0 (guint8, height * rowstride * priv->bpp_output);
+		data_out = data_tmp;
+		copy_back = TRUE;
 	}
 
 	/* non-threaded conversion */
@@ -751,6 +761,8 @@ cd_transform_process (CdTransform *transform,
 out:
 	if (pool != NULL)
 		g_thread_pool_free (pool, FALSE, TRUE);
+	if (copy_back && ret)
+		memcpy (data_in, data_tmp, height * rowstride * priv->bpp_output);
 	return ret;
 }
 
