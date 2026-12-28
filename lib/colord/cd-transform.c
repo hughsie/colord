@@ -402,7 +402,7 @@ cd_transform_get_bpc (CdTransform *transform)
 /**
  * cd_transform_set_max_threads:
  * @transform: a #CdTransform instance.
- * @max_threads: number of threads, or 0 for the number of cores on the CPU
+ * @max_threads: number of threads, or 0 for the number of processors
  *
  * Sets the maximum number of threads to be used for the transform.
  *
@@ -597,32 +597,13 @@ cd_transform_process_func (gpointer data, gpointer user_data)
 	g_slice_free (CdTransformJob, job);
 }
 
-static gboolean
-cd_transform_set_max_threads_default (CdTransform *transform, GError **error)
+static void
+cd_transform_set_max_threads_default (CdTransform *transform)
 {
 	CdTransformPrivate *priv = GET_PRIVATE (transform);
-	gchar *tmp;
-	g_autofree gchar *data = NULL;
 
-	/* use "cpu cores" to work out best number of threads */
-	if (!g_file_get_contents ("/proc/cpuinfo", &data, NULL, error))
-		return FALSE;
-	tmp = g_strstr_len (data, -1, "cpu cores\t: ");
-	if (tmp == NULL) {
-		/* some processors do not provide this info */
-		priv->max_threads = 1;
-		return TRUE;
-	}
-	priv->max_threads = g_ascii_strtoull (tmp + 12, NULL, 10);
-	if (priv->max_threads == 0) {
-		priv->max_threads = 1;
-		g_set_error_literal (error,
-				     CD_TRANSFORM_ERROR,
-				     CD_TRANSFORM_ERROR_LAST,
-				     "Failed to parse number of cores");
-		return FALSE;
-	}
-	return TRUE;
+	/* one thread for each processor */
+	priv->max_threads = g_get_num_processors ();
 }
 
 /**
@@ -690,11 +671,8 @@ cd_transform_process (CdTransform *transform,
 	}
 
 	/* get the best number of threads */
-	if (priv->max_threads == 0) {
-		ret = cd_transform_set_max_threads_default (transform, error);
-		if (!ret)
-			goto out;
-	}
+	if (priv->max_threads == 0)
+		cd_transform_set_max_threads_default (transform);
 
 	/* setup the transform if required */
 	if (priv->lcms_transform == NULL) {
