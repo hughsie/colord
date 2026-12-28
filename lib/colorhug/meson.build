@@ -28,6 +28,11 @@ install_headers(
 
 mapfile = 'colorhug.map'
 vflag = '-Wl,--version-script,@0@/@1@'.format(meson.current_source_dir(), mapfile)
+# The illumos linker has no --version-script: link without symbol
+# versioning there.
+if not cc.has_link_argument(vflag)
+  vflag = []
+endif
 colorhug = shared_library(
   'colorhug',
   sources : [
