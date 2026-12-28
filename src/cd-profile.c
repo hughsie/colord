@@ -829,6 +829,7 @@ cd_profile_set_from_profile (CdProfile *profile, CdIcc *icc, GError **error)
 	gboolean ret = FALSE;
 	guint i;
 	struct tm created;
+	g_autoptr(GDateTime) created_utc = NULL;
 	g_autoptr(GArray) flags = NULL;
 	g_autoptr(GHashTable) metadata = NULL;
 	g_autoptr(GList) keys = NULL;
@@ -878,8 +879,15 @@ cd_profile_set_from_profile (CdProfile *profile, CdIcc *icc, GError **error)
 	lcms_profile = cd_icc_get_handle (icc);
 	ret = cmsGetHeaderCreationDateTime (lcms_profile, &created);
 	if (ret) {
-		created.tm_isdst = -1;
-		priv->created = mktime (&created);
+		created_utc = g_date_time_new_utc (created.tm_year + 1900,
+						   created.tm_mon + 1,
+						   created.tm_mday,
+						   created.tm_hour,
+						   created.tm_min,
+						   created.tm_sec);
+	}
+	if (created_utc != NULL) {
+		priv->created = g_date_time_to_unix (created_utc);
 	} else {
 		g_warning ("failed to get created time");
 		priv->created = 0;

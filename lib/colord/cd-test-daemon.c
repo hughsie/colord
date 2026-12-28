@@ -373,6 +373,7 @@ colord_profile_file_func (void)
 	gchar *basename;
 	gchar *filename;
 	gchar *profile_id;
+	g_autoptr(GDateTime) profile_created_utc = NULL;
 	g_autoptr(GError) error = NULL;
 	GHashTable *profile_props;
 	guint32 key;
@@ -385,8 +386,7 @@ colord_profile_file_func (void)
 		 .tm_hour = 22,
 		 .tm_mday = 23,
 		 .tm_mon = 11,
-		 .tm_year = 2009 - 1900,
-		 .tm_isdst = -1};
+		 .tm_year = 2009 - 1900};
 
 	/* no running colord to use */
 	if (!has_colord_process) {
@@ -479,8 +479,15 @@ colord_profile_file_func (void)
 			 CD_PROFILE_KIND_DISPLAY_DEVICE);
 
 	/* check profile age */
-	g_assert_cmpuint (cd_profile_get_created (profile), ==,
-			  mktime (&profile_created_time));
+	profile_created_utc = g_date_time_new_utc (profile_created_time.tm_year + 1900,
+						   profile_created_time.tm_mon + 1,
+						   profile_created_time.tm_mday,
+						   profile_created_time.tm_hour,
+						   profile_created_time.tm_min,
+						   profile_created_time.tm_sec);
+	g_assert_nonnull (profile_created_utc);
+	g_assert_cmpint (cd_profile_get_created (profile), ==,
+			 g_date_time_to_unix (profile_created_utc));
 
 	/* check profile filename */
 	g_assert (g_str_has_suffix (cd_profile_get_filename (profile),
