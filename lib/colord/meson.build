@@ -75,6 +75,11 @@ shared_src = [
 
 mapfile = 'colord.map'
 vflag = '-Wl,--version-script,@0@/@1@'.format(meson.current_source_dir(), mapfile)
+# The illumos linker has no --version-script: link without symbol
+# versioning there.
+if not cc.has_link_argument(vflag)
+  vflag = []
+endif
 colordprivate = shared_library(
   'colordprivate',
   sources : shared_src,
