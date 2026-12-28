@@ -15,5 +15,6 @@ shared_module('colord_sensor_dummy',
     gio,
     gusb,
     gudev,
+    lcms,
   ],
 )
