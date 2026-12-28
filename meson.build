@@ -221,6 +221,10 @@ add_project_arguments('-DCD_COMPILATION', language: 'c')
 
 # Needed for realpath() and PATH_MAX
 add_project_arguments('-D_XOPEN_SOURCE=700', language : 'c')
+# illumos hides everything beyond XPG7 (e.g. struct winsize) without this
+if host_machine.system() == 'sunos'
+  add_project_arguments('-D__EXTENSIONS__', language : 'c')
+endif
 # Needed to opt-in to 64-bit time_t on glibc. We pass 64-bit pointers into
 # gmtime_r. We have to set F_O_B here despite Meson defaulting to it because
 # it doesn't get passed down to introspection otherwise.
